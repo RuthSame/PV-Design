@@ -65,19 +65,20 @@ def render_frame(t: float, bg: Image.Image, lyric_font, title_font) -> Image.Ima
     im = Image.alpha_composite(im.convert("RGBA"), shade)
     draw = ImageDraw.Draw(im, "RGBA")
 
-    chapter = next((name for start, name in reversed(CHAPTERS) if t >= start), "")
+    chapter = next((name for start, name in reversed(CHAPTERS) if t >= start), "") if t < 207 else ""
     if chapter:
         centered(draw, (W//2, 92), chapter, title_font, (238, 222, 190, 220))
 
-    idx = max(i for i, (start, _) in enumerate(LYRICS) if start <= t)
-    line = LYRICS[idx][1]
-    centered(draw, (W//2, 560), line, lyric_font, (250, 244, 226, 255),
-             stroke_width=1, stroke_fill=(20, 24, 26, 160))
+    if t < 207:
+        idx = max(i for i, (start, _) in enumerate(LYRICS) if start <= t)
+        line = LYRICS[idx][1]
+        centered(draw, (W//2, 560), line, lyric_font, (250, 244, 226, 255),
+                 stroke_width=1, stroke_fill=(20, 24, 26, 160))
     # cue marker: the second major refrain gets a simple scale emphasis
     if 97 <= t < 103:
         emphasis = load_font(args.cursive_font, 88) if args.cursive_font else lyric_font
         centered(draw, (W//2, 635), "亂", emphasis, (231, 188, 139, 230))
-    return im.convert("RGB)
+    return im.convert("RGB")
 
 def main():
     global args
